@@ -1,0 +1,15 @@
+services:
+  redis:
+    image: redis
+    ports:
+      - 6379:6379
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:6333:6333
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  qdrant_data:
