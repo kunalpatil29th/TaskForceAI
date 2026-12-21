@@ -1,0 +1,172 @@
+services:
+  - type: web
+    name: taskforce-gateway
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: taskforce-frontend
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: AUTH_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-auth
+          property: hostport
+      - key: CHAT_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-chat
+          property: hostport
+      - key: AGENT_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-agent
+          property: hostport
+      - key: BILLING_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-billing
+          property: hostport
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: taskforce-redis
+          property: connectionString
+
+  - type: pserv
+    name: taskforce-auth
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: services/auth/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: taskforce-redis
+          property: connectionString
+
+  - type: pserv
+    name: taskforce-chat
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: services/chat/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+
+  - type: pserv
+    name: taskforce-agent
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: services/agent/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: taskforce-redis
+          property: connectionString
+      - key: CHAT_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-chat
+          property: hostport
+      - key: AUTH_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-auth
+          property: hostport
+      - key: GATEWAY_PUBLIC_URL
+        fromService:
+          type: web
+          name: taskforce-gateway
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: QDRANT_MODE
+        value: cloud
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: POLLINATIONS_API_KEY
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_KEY
+        sync: false
+      - key: AWS_BUCKET_NAME
+        sync: false
+
+  - type: pserv
+    name: taskforce-billing
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: services/billing/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: AUTH_SERVICE
+        fromService:
+          type: pserv
+          name: taskforce-auth
+          property: hostport
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+
+  - type: keyvalue
+    name: taskforce-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+
+  - type: web
+    name: taskforce-frontend
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    rootDir: frontend
+    envVars:
+      - key: VITE_SERVER_URL
+        fromService:
+          type: web
+          name: taskforce-gateway
+          envVarKey: RENDER_EXTERNAL_URL

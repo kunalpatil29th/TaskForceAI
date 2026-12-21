@@ -43,10 +43,11 @@ export const login = async (req, res) => {
 
 
 
+        const production = process.env.NODE_ENV === "production"
         res.cookie("session", sessionId, {
             httpOnly: true,
-            secure: false,
-            sameSite: "strict",
+            secure: production,
+            sameSite: production ? "none" : "strict",
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
@@ -68,7 +69,12 @@ export const logOut = async (req, res) => {
         const sessionId = req.cookies?.session
         await redis.del(`session-${sessionId}`)
 
-        res.clearCookie("session")
+        const production = process.env.NODE_ENV === "production"
+        res.clearCookie("session", {
+            httpOnly: true,
+            secure: production,
+            sameSite: production ? "none" : "strict"
+        })
         return res.status(200).json({ message: "logout successfully" })
     } catch (error) {
         return res.status(500).json({ message: `logout error ${error}` })
