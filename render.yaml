@@ -156,6 +156,7 @@ services:
   - type: keyvalue
     name: taskforce-redis
     plan: free
+    ipAllowList: []
     maxmemoryPolicy: allkeys-lru
 
   - type: web
