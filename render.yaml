@@ -17,34 +17,36 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
       - key: AUTH_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-auth
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: CHAT_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-chat
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: AGENT_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-agent
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: BILLING_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-billing
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: REDIS_URL
         fromService:
           type: keyvalue
           name: taskforce-redis
           property: connectionString
 
-  - type: pserv
+  # Free instances cannot receive private-network traffic. These services use
+  # their public Render URLs so the gateway can proxy requests to them.
+  - type: web
     name: taskforce-auth
     runtime: docker
-    plan: starter
+    plan: free
     rootDir: backend
     dockerfilePath: services/auth/Dockerfile
     dockerContext: .
@@ -61,10 +63,10 @@ services:
           name: taskforce-redis
           property: connectionString
 
-  - type: pserv
+  - type: web
     name: taskforce-chat
     runtime: docker
-    plan: starter
+    plan: free
     rootDir: backend
     dockerfilePath: services/chat/Dockerfile
     dockerContext: .
@@ -74,10 +76,10 @@ services:
       - key: MONGODB_URI
         sync: false
 
-  - type: pserv
+  - type: web
     name: taskforce-agent
     runtime: docker
-    plan: starter
+    plan: free
     rootDir: backend
     dockerfilePath: services/agent/Dockerfile
     dockerContext: .
@@ -93,14 +95,14 @@ services:
           property: connectionString
       - key: CHAT_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-chat
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: AUTH_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-auth
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: GATEWAY_PUBLIC_URL
         fromService:
           type: web
@@ -131,10 +133,10 @@ services:
       - key: AWS_BUCKET_NAME
         sync: false
 
-  - type: pserv
+  - type: web
     name: taskforce-billing
     runtime: docker
-    plan: starter
+    plan: free
     rootDir: backend
     dockerfilePath: services/billing/Dockerfile
     dockerContext: .
@@ -145,9 +147,9 @@ services:
         sync: false
       - key: AUTH_SERVICE
         fromService:
-          type: pserv
+          type: web
           name: taskforce-auth
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
@@ -171,3 +173,7 @@ services:
           type: web
           name: taskforce-gateway
           envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_RAZORPAY_KEY_ID
+        sync: false

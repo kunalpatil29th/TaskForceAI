@@ -51,3 +51,33 @@ cd frontend
 npm run lint
 npm run build
 ```
+
+## Free Render deployment
+
+The included `render.yaml` deploys the complete application as a Render
+Blueprint with a free static frontend, five free web services, and a free
+Redis-compatible Key Value instance. The services communicate through their
+generated public Render URLs because Render free services cannot accept private
+network traffic.
+
+Before creating the Blueprint, configure these Render secrets from the matching
+local `.env` files or credential provider dashboards. Never commit any of them:
+
+| Render service | Required secrets |
+| --- | --- |
+| `taskforce-auth` | `MONGODB_URI`, `FIREBASE_SERVICE_ACCOUNT_JSON` |
+| `taskforce-chat` | `MONGODB_URI` |
+| `taskforce-agent` | `MONGODB_URI`, `QDRANT_URL`, `QDRANT_API_KEY`, `GROQ_API_KEY`, `GOOGLE_API_KEY`, `TAVILY_API_KEY`, `OPENROUTER_API_KEY`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_KEY`, `AWS_BUCKET_NAME` |
+| `taskforce-billing` | `MONGODB_URI`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` |
+| `taskforce-frontend` | `VITE_FIREBASE_API_KEY`, `VITE_RAZORPAY_KEY_ID` |
+
+`FIREBASE_SERVICE_ACCOUNT_JSON` must contain the complete contents of the
+Firebase Admin service-account JSON file as one valid JSON value. After Render
+has created the frontend URL, add its host to Firebase Authentication → Settings
+→ Authorized domains. Also allow the Render deployment IP ranges in MongoDB
+Atlas network access (or use its recommended secure access method).
+
+Render free services sleep after 15 minutes without traffic, so the first
+request after idle can take about a minute. This is a platform limitation, not
+an application error. Generated-file downloads need the configured S3 bucket;
+the production service intentionally does not use the short-lived local fallback.

@@ -1,9 +1,9 @@
 name: cortex ai deployment
 
-on:
- push:
-   branches:
-     - main
+# This legacy AWS/ECS workflow needs AWS infrastructure and credentials.
+# Keep it available for a deliberate AWS deployment, but do not run it on every
+# GitHub push now that the project is deployed with the free Render Blueprint.
+on: workflow_dispatch
 
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
@@ -171,4 +171,4 @@ jobs:
           --paths "/*"
 
 
-        
+
